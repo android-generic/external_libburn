@@ -1,3 +1,9 @@
+git clone git@dev.lovelyhq.com:libburnia/libburn.git
+(to become libburn-1.5.8 or higher)
+===============================================================================
+- no novelties yet -
+
+
 libburn-1.5.6.tar.gz Wed Jun 07 2023
 ===============================================================================
 * Bug fix: Overburning with cdrskin option -force ended by a libburn error
