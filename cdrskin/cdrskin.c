@@ -4461,6 +4461,13 @@ int Cdrskin_driveno_to_btldev(struct CdrskiN *skin, int driveno,
  loc= adr;
  ret= burn_drive_get_drive_role(skin->drives[driveno].drive);
  if(ret!=1) {
+   if(strlen(adr) > Cdrskin_adrleN - 7) {
+     fprintf(stderr,
+          "cdrskin : FAILURE : File path too long for \"stdio:\" prefix: %s\n",
+           adr);
+     sprintf(btldev, "stdio:");  /* Address of the null drive */
+     return(-1);
+   }
    sprintf(btldev,"stdio:%s",adr);
    {ret= 2; goto adr_translation;}
  }
