@@ -975,15 +975,6 @@ fprintf(stderr, "libburn_DEBUG: buffer sectors= %d  bytes= %d\n",
 				0x0002012d,
 				LIBDAX_MSGS_SEV_FATAL, LIBDAX_MSGS_PRIO_HIGH,
 				msg, 0, 0);
-			strcpy(msg, "CDB= ");
-			if (spc_human_readable_cmd(c, msg + strlen(msg),
-					320 - strlen(msg), 1) > 0) {
-				libdax_msgs_submit(libdax_messenger,
-					d->global_index, 0x0002012d,
-					LIBDAX_MSGS_SEV_FATAL,
-					LIBDAX_MSGS_PRIO_HIGH,
-					msg, 0, 0);
-			}
 			free(msg);
 		}
 		d->cancel = 1; /* No need for mutexing because atomic */
