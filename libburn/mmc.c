@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: t; tab-width: 8; c-basic-offset: 8; -*- */
 
 /* Copyright (c) 2004 - 2006 Derek Foreman, Ben Jansens
-   Copyright (c) 2006 - 2016 Thomas Schmitt <scdbackup@gmx.net>
+   Copyright (c) 2006 - 2024 Thomas Schmitt <scdbackup@gmx.net>
    Provided under GPL version 2 or later.
 */
 
@@ -766,7 +766,8 @@ ex:;
 */
 static int mmc_wait_for_buffer_free(struct burn_drive *d, struct buffer *buf)
 {
-	int usec= 0, need, reported_3s = 0, first_wait = 1;
+	int usec= 0, reported_3s = 0, first_wait = 1;
+	off_t need;
 	struct timeval t0,tnow;
 	double max_fac, min_fac, waiting;
 
@@ -1065,7 +1066,7 @@ fprintf(stderr, "libburn_DEBUG: buffer sectors= %d  bytes= %d\n",
 		*/
 		if (d->current_profile == 0x14 && d->write_opts != NULL &&
 		    (d->progress.buffer_capacity == 0 ||
-		     start < (int) d->progress.buffer_capacity / 2048) &&
+		     start < (off_t) d->progress.buffer_capacity / 2048) &&
 		    key == 5 && asc == 0x64 && ascq == 0) {
 			if (d->write_opts->write_type == BURN_WRITE_TAO) {
 				d->was_feat21h_failure = 1 + (start == 0);
@@ -3706,7 +3707,7 @@ int mmc_read_buffer_capacity(struct burn_drive *d)
 	d->pessimistic_buffer_free = d->progress.buffer_available;
 	d->pbf_altered = 0;
 	if (d->progress.buffered_bytes >= d->progress.buffer_capacity){
-		double fill;
+		off_t fill;
 
 		fill = d->progress.buffer_capacity
 			      - d->progress.buffer_available;

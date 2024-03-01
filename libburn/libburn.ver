@@ -213,3 +213,8 @@ libdax_audioxtr_new;
 libdax_audioxtr_read;
 local: *;
 };
+
+LIBBURN4_1.5.8 {
+burn_drive_get_status_v2;
+} LIBBURN4;
+
