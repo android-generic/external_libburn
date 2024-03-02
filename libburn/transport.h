@@ -384,8 +384,8 @@ struct burn_drive
 	*/
 	int mr_capacity_trusted;
 
-	/* ts B10314 : Next Writeable Address for drive_role == 5 */
-        int role_5_nwa;
+	/* ts B10314 / C40302 : Next Writeable Address for drive_role == 5 */
+        off_t role_5_nwa;
 
 	/* ts B60730 */
 	int do_no_immed;

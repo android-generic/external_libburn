@@ -763,7 +763,7 @@ struct burn_progress_v2 {
 	off_t buffered_bytes;
 	/** The minimum number of bytes stored in buffer during write.
 	    (Caution: Before surely one buffer size of bytes was processed,
-		      this value is 0xffffffffffffffff.)
+		      this value is 0x7fffffffffffffff.)
 	*/
 	off_t buffer_min_fill;
 };
@@ -1541,6 +1541,13 @@ int burn_disc_get_phys_format_info(struct burn_drive *d, int *disk_category,
 */
 int burn_disc_track_lba_nwa(struct burn_drive *d, struct burn_write_opts *o,
 				int trackno, int *lba, int *nwa);
+
+/* ts C40302 */
+/** Like burn_disc_track_lba_nwa(), but with off_t results.
+    @since 1.5.8
+*/
+int burn_disc_track_lba_nwa_v2(struct burn_drive *d, struct burn_write_opts *o,
+				int trackno, off_t *lba, off_t *nwa);
 
 /* ts B10525 */
 /** Tells whether a previous attempt to determine the Next Writeable Address

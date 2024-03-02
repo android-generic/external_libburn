@@ -216,5 +216,6 @@ local: *;
 
 LIBBURN4_1.5.8 {
 burn_drive_get_status_v2;
+burn_disc_track_lba_nwa_v2;
 } LIBBURN4;
 
