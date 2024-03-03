@@ -1774,8 +1774,8 @@ static int mmc_read_toc_al(struct burn_drive *d, int *alloc_len)
 	   TOC format 2 always reports 2 blocks more than are readable.
 	   So here it is possible to check and mark as trusted.
 	*/
-	if (highest_leadout > 0 && d->media_read_capacity != 0x7fffffff &&
-	    !d->mr_capacity_trusted) {
+	if (highest_leadout > 0 && d->media_read_capacity != 0x7fffffffffffffff
+	    && !d->mr_capacity_trusted) {
 		if (highest_leadout - 3 == d->media_read_capacity) {
 			d->mr_capacity_trusted = 1;
 			libdax_msgs_submit(libdax_messenger, d->global_index,
@@ -2015,7 +2015,7 @@ static int mmc_read_disc_info_al(struct burn_drive *d, int *alloc_len)
 	d->media_lba_limit = 0;
 
 	/* ts A81210 */
-	d->media_read_capacity = 0x7fffffff;
+	d->media_read_capacity = 0x7fffffffffffffff;
 	d->mr_capacity_trusted = -1;
 
 	/* ts A61202 */
@@ -4967,7 +4967,7 @@ int mmc_read_capacity(struct burn_drive *d)
 
 	BURN_ALLOC_MEM(buf, struct buffer, 1);
 	BURN_ALLOC_MEM(c, struct command, 1);
-	d->media_read_capacity = 0x7fffffff;
+	d->media_read_capacity = 0x7fffffffffffffff;
 	d->mr_capacity_trusted = -1;
 	mmc_start_if_needed(d, 1);
 	if (mmc_function_spy(d, "mmc_read_capacity") <= 0)
@@ -4981,11 +4981,7 @@ int mmc_read_capacity(struct burn_drive *d)
 	c->page->sectors = 0;
 	c->dir = FROM_DRIVE;
 	d->issue_command(d, c);
-	d->media_read_capacity = mmc_four_char_to_int(c->page->data);
-	if (d->media_read_capacity < 0) {
-		d->media_read_capacity = 0x7fffffff;
-		{ret = 0; goto ex;}
-	}
+	d->media_read_capacity = mmc_four_char_to_uint(c->page->data);
 	if (d->current_profile >= 0x08 && d->current_profile <= 0x0A)
 		d->mr_capacity_trusted = 0;
 	else
@@ -5505,7 +5501,7 @@ int mmc_setup_drive(struct burn_drive *d)
 	d->last_track_no = 1;
 	d->media_capacity_remaining = 0;
 	d->media_lba_limit = 0;
-	d->media_read_capacity = 0x7fffffff;
+	d->media_read_capacity = 0x7fffffffffffffff;
 	d->mr_capacity_trusted = 0;
 	d->pessimistic_buffer_free = 0;
 	d->pbf_altered = 0;

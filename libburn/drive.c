@@ -3494,15 +3494,32 @@ int burn_drive_set_media_capacity_remaining(struct burn_drive *d, off_t value)
 	return 1;
 }
 
+/* ts C40303 : API */
+int burn_get_read_capacity_v2(struct burn_drive *d, off_t *capacity, int flag)
+{
+	*capacity = d->media_read_capacity +
+			(d->media_read_capacity != 0x7fffffffffffffff);
+	return (d->media_read_capacity != 0x7fffffffffffffff);
+}
 
 /* ts A81215 : API */
 int burn_get_read_capacity(struct burn_drive *d, int *capacity, int flag)
 {
-	*capacity = d->media_read_capacity +
-			(d->media_read_capacity != 0x7fffffff);
-	return (d->media_read_capacity != 0x7fffffff);
-}
+	int ret;
+	off_t cap;
 
+	ret= burn_get_read_capacity_v2(d, &cap, flag);
+	if (cap < -0x7fffffff) {
+		*capacity = -0x7fffffff;
+		ret = 0;
+	} else if (cap > 0x7fffffff) {
+		*capacity = 0x7fffffff;
+		ret = 0;
+	} else {
+		*capacity = cap;
+	}
+	return ret;
+}
 
 /* ts A90903 : API */
 int burn_disc_get_media_id(struct burn_drive *d,

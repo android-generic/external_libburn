@@ -371,13 +371,13 @@ struct burn_drive
 	/* ts A70215 : if > 0 : first lba on media that is too high for write*/
 	int media_lba_limit;
 
-	/* ts A81210 : Upper limit of readable data size,
-	               0x7fffffff = unknown
-	               0x7ffffff0 = BURN_DRIVE_MAX_BYTES / 2048
-	                            possibly truncated to prevent 32 bit
-	                            overflow, or unknown stdio size
+	/* ts A81210 / C40303 : Upper limit of readable data size,
+	                0x7fffffffffffffff = unknown
+	       BURN_DRIVE_MAX_BYTES / 2048 = possibly truncated
+	                                     or unknown stdio size
 	 */
-	int media_read_capacity;
+	off_t media_read_capacity;
+
 	/* ts B60305 : Whether READ CAPACITY of CD is credible:
 	               -1= no READ CAPACITY yet , 0= untrusted READ CAPACITY
 	               1= READ CAPACITY confirmed or corrected by other commands
