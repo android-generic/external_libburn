@@ -946,11 +946,11 @@ static int print_time(int flag)
 #endif /* Libburn_write_time_debuG */
 
 
-int mmc_write(struct burn_drive *d, int start, struct buffer *buf)
+int mmc_write(struct burn_drive *d, off_t start_long, struct buffer *buf)
 {
 	int cancelled;
 	struct command *c;
-	int len, key, asc, ascq;
+	int len, key, asc, ascq, start;
 	char *msg = NULL;
 
 #ifdef Libburn_write_time_debuG
@@ -962,6 +962,16 @@ fprintf(stderr, "libburn_DEBUG: buffer sectors= %d  bytes= %d\n",
         buf->sectors, buf->bytes);
 */
 
+	if (start_long > (off_t) 0x7fffffff) {
+		libdax_msgs_submit(libdax_messenger, d->global_index,
+				0x0002012d,
+				LIBDAX_MSGS_SEV_FATAL, LIBDAX_MSGS_PRIO_HIGH,
+			"Exceeding range of signed integer block addresses",
+				0, 0);
+		d->cancel = 1;
+		return BE_CANCELLED;
+	}
+	start = start_long;
 
 	c = &(d->casual_command);
 
@@ -991,7 +1001,7 @@ fprintf(stderr, "libburn_DEBUG: buffer sectors= %d  bytes= %d\n",
 			sprintf(msg,
 		"Exceeding range of permissible write addresses (%d >= %d)",
 				start, d->media_lba_limit);
-		libdax_msgs_submit(libdax_messenger, d->global_index,
+			libdax_msgs_submit(libdax_messenger, d->global_index,
 				0x0002012d,
 				LIBDAX_MSGS_SEV_FATAL, LIBDAX_MSGS_PRIO_HIGH,
 				msg, 0, 0);
