@@ -1367,11 +1367,18 @@ static int fname_enumerate(char *fname, int flag)
 	is_ata = is_ata_drive(fname, fd);
 	if (is_ata < 0)
 		{ret = -1; goto ex;}
-	if (!is_ata)
+	if (is_ata) {
+		/* In most cases Linux returns SCSI bus,...,lun even for
+		   ATA and SATA drives
+		*/
+		sg_obtain_scsi_adr_fd(fname, fd, &bus_no, &host_no,
+				      &channel_no, &target_no, &lun_no);
+        } else {
 		is_scsi = is_scsi_drive(fname, fd, &bus_no, &host_no,
 					&channel_no, &target_no, &lun_no);
-	if (is_scsi < 0)
-		{ret = -1; goto ex;}
+		if (is_scsi < 0)
+			{ret = -1; goto ex;}
+	}
 	if (is_ata == 0 && is_scsi == 0)
 		{ret = 0; goto ex;}
 
