@@ -1269,6 +1269,23 @@ int burn_drive_re_assess(struct burn_drive *d, int flag);
 void burn_drive_release(struct burn_drive *drive, int eject);
 
 
+/* ts C40918 */
+/** Release a drive like with burn_drive_release() or burn_drive_leave_locked()
+    but with the additional option not to calm down the drive.
+    @param drive  The drive to release.
+    @param flag   Bitfield for control purposes:
+                  bit0-2= mode
+                          0= unlock
+                          1= unlock+eject
+                          2= leave locked
+                    bit3= reserved, submit 0
+                    bit4= do not calm drive
+    @return 1 means success, <=0 means failure
+    @since 1.5.8
+*/
+int burn_drive_release_v2(struct burn_drive *d, int flag);
+
+
 /* ts A70918 */
 /** Like burn_drive_release() but keeping the drive tray closed and its
     eject button disabled. This physically locked drive state will last until
@@ -4252,7 +4269,7 @@ int burn_random_access_write(struct burn_drive *d, off_t byte_address,
 int burn_get_read_capacity(struct burn_drive *d, int *capacity, int flag);
 
 /* ts C40303 */
-/** Like burn_get_read_capacity(), but with off_t result.
+/** Like burn_get_read_capacity(), but with uncurbed off_t result.
     @since 1.5.8
 */
 int burn_get_read_capacity_v2(struct burn_drive *d, off_t *capacity, int flag);

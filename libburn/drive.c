@@ -686,9 +686,10 @@ int burn_drive_mark_unready(struct burn_drive *d, int flag)
 }
 
 
-/* ts A70918 : outsourced from burn_drive_release() and enhanced */
+/* ts A70918-C40918 : outsourced from burn_drive_release() and enhanced */
 /** @param flag bit0-2 = mode : 0=unlock , 1=unlock+eject , 2=leave locked
-                bit3= do not call d->release()
+                bit3= do not calm drive and do not call d->release()
+                bit4= do not calm drive (@since 1.5.8)
 */
 int burn_drive_release_fl(struct burn_drive *d, int flag)
 {
@@ -719,10 +720,10 @@ int burn_drive_release_fl(struct burn_drive *d, int flag)
 			d->unlock(d);
 		if ((flag & 7) == 1)
 			d->eject(d);
-		if (!(flag & 8)) {
+		if (!(flag & (8 | 16))) 
 			burn_drive_snooze(d, 0);
+		if (!(flag & 8))
 			d->release(d);
-		}
 	}
 
 	d->needs_sync_cache = 0; /* just to be sure */
@@ -762,6 +763,14 @@ int burn_drive_snooze(struct burn_drive *d, int flag)
 void burn_drive_release(struct burn_drive *d, int le)
 {
 	burn_drive_release_fl(d, !!le);
+}
+
+
+/* API */
+/* ts C40918 */
+int burn_drive_release_v2(struct burn_drive *d, int flag)
+{
+	return burn_drive_release_fl(d, flag & 0x17);
 }
 
 

@@ -218,6 +218,7 @@ LIBBURN4_1.5.8 {
 burn_disc_get_sectors_v2;
 burn_disc_track_lba_nwa_v2;
 burn_drive_get_status_v2;
+burn_drive_release_v2;
 burn_get_read_capacity_v2;
 burn_session_get_sectors_v2;
 burn_track_get_sectors_v2;
