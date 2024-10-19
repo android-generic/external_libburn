@@ -1401,7 +1401,7 @@ in http://libburnia-project.org/ticket/13 .
                               BD-R Cookbook
 -------------------------------------------------------------------------------
 Inspired by reading mmc5r03c.pdf from http://www.t10.org/ftp/t10/drafts/mmc5/
-backed by experiments iwith drive LG GGW H20L.
+backed by experiments with drive LG GGW H20L.
 
 For libburnia-project.org by Thomas Schmitt <scdbackup@gmx.net>
 
