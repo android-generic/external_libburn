@@ -14,7 +14,7 @@ static struct burn_drive_info *drives;
 static unsigned int n_drives;
 int NEXT;
 
-static void catch_int ()
+static void catch_int (int signum)
 {
 	NEXT = 1;
 }
