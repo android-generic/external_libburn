@@ -4390,11 +4390,17 @@ int Cdrskin_dev_to_driveno(struct CdrskiN *skin, char *in_adr, int *driveno,
    ret= Cdrskin_driveno_of_location(skin,adr,driveno,0);
    if(ret<=0) {
 location_not_found:;
-     fprintf(stderr,
+     if(skin->do_devices || skin->do_scanbus) {
+       fprintf(stderr,
+       "cdrskin: FAILURE : cannot find '%s' among accessible drive devices.\n",
+               adr);
+     } else {
+       fprintf(stderr,
          "cdrskin: FATAL : cannot find '%s' among accessible drive devices.\n",
-            adr);
-     fprintf(stderr,
+               adr);
+       fprintf(stderr,
       "cdrskin: HINT : use option  --devices  for a list of drive devices.\n");
+     }
      return(0);
    }
    return(1);
@@ -9581,9 +9587,11 @@ ignore_unknown:;
      cpt= skin->preskin->raw_device_adr;
    if(strcmp(cpt,"ATA")!=0 && strcmp(cpt,"ATAPI")!=0 && strcmp(cpt,"SCSI")!=0){
      ret= Cdrskin_dev_to_driveno(skin,cpt,&(skin->driveno),0);
-     if(ret<=0)
-       return(ret);
-     if(skin->verbosity>=Cdrskin_verbose_cmD) {
+     if(ret <= 0) {
+       if(!(skin->do_devices || skin->do_scanbus))
+         return(ret);
+     }
+     if(ret > 0 && skin->verbosity >= Cdrskin_verbose_cmD) {
        ret= burn_drive_get_adr(&(skin->drives[skin->driveno]), adr);
        if(ret<=0)
          adr[0]= 0;
@@ -9919,6 +9927,7 @@ no_drive:;
 int main(int argc, char **argv)
 {
  int ret,exit_value= 0,lib_initialized= 0,i,result_fd= -1, do_not_scan;
+ int dev_family, have_dev_adr;
  struct CdrpreskiN *preskin= NULL, *h_preskin= NULL;
  struct CdrskiN *skin= NULL;
  char *lean_id= "";
@@ -9966,13 +9975,23 @@ int main(int argc, char **argv)
    {exit_value= 11; goto ex;}
  if(ret==2)
    {exit_value= 0; goto ex;}
- do_not_scan= preskin->do_not_scan; /* preskin will vanish in Cdrskin_create */
+ /* (preskin will vanish in Cdrskin_create )*/
+ do_not_scan= preskin->do_not_scan;
+ dev_family= preskin->drive_scsi_dev_family;
+ have_dev_adr= (preskin->raw_device_adr[0] != 0);
  ret= Cdrskin_create(&skin,&preskin,&exit_value, preskin->do_not_scan);
  if(ret<=0)
    {exit_value= 2; goto ex;}
- if(skin->n_drives<=0 && !do_not_scan) {
+ if(skin->n_drives<=0 && !(have_dev_adr || do_not_scan)) {
    fprintf(stderr,"cdrskin: NOTE : No usable drive detected.\n");
-   if(getuid()!=0) {
+   if(dev_family == 2) {
+     fprintf(stderr,
+       "cdrskin: NOTE : Option  drive_scsi_dev_family=scd\n");
+     fprintf(stderr,
+       "cdrskin: NOTE : caused search for outdated file paths of form /dev/scd*.\n");
+     fprintf(stderr,
+       "cdrskin: HINT : Retry with drive_scsi_dev_family=sr or drive_scsi_dev_family=sg\n");
+   } else if(getuid()!=0) {
      fprintf(stderr,
       "cdrskin: HINT : Run this program as superuser with option --devices\n");
      fprintf(stderr,
