@@ -106,9 +106,8 @@ sector size, throughput and readability via the systems' CD-ROM drivers
 and by music CD players. With DVD and BD there is only type data.
 .br
 If not explicitly option -audio is given, then any track is burned as type
-data, unless the track source is a file with suffix ".wav" or ".au" and has a
-header part which identifies it as MS-WAVE or SUN Audio with suitable
-parameters. Such files are burned as audio tracks by default.
+data, unless the track source is a file with suffix ".wav" or ".au".
+Such files are burned as audio tracks by default.
 .PP
 While audio tracks just contain a given time span of acoustic vibrations,
 data tracks may have an arbitrary meaning. Nevertheless, ISO-9660 filesystems
@@ -360,10 +359,15 @@ print "Mounted Media:" and media type text.
 Announce that the subsequent tracks are to be burned as audio.
 The source is supposed to be uncompressed headerless PCM, 44100 Hz, 16 bit,
 stereo. For little-endian byte order (which is usual on PCs) use option
--swab. Unless marked explicitly by option -data, input files with suffix
-".wav" are examined whether they have a header in MS-WAVE format confirming
-those parameters. If so, then raw audio data get extracted and burned as
-audio track. Same is done for suffix ".au" and SUN Audio.
+-swab.
+.br
+Unless marked explicitly by option -data, input files with suffix
+".wav" are burned as audio. They are also examined whether they have a header
+in MS-WAVE format announcing above parameters. If so, then raw audio data
+are extracted with appropriate byte order and burned. If unsuitable MS-WAVE
+parameters are detected, then the program run will end without burning.
+.br
+The same is done for suffix ".au" and SUN Audio.
 .br
 Option -audio may be used only with CD media and not with DVD or BD.
 .TP 
@@ -372,8 +376,9 @@ Demand that all audio track sources are recognizable MS-WAVE or SUN Audio
 files with suitable parameters. If this demand is not fulfilled, then the
 program run will end without burning.
 .br
-All audio track source files will be examined and the raw audio data will be
-extracted as appropriate with the recognized file format.
+All audio track source files will be examined for the demanded formats
+regardless of their file name suffix. The raw audio data will be extracted
+as appropriate with the recognized file format.
 .br
 Without this option any unrecognizable audio track source is treated as raw
 audio data and burned as is. Only recognized WAVE or SUN Audio track sources
