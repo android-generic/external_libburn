@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: t; tab-width: 8; c-basic-offset: 8; -*- */
 
 /* Copyright (c) 2004 - 2006 Derek Foreman, Ben Jansens
-   Copyright (c) 2006 - 2024 Thomas Schmitt <scdbackup@gmx.net>
+   Copyright (c) 2006 - 2025 Thomas Schmitt <scdbackup@gmx.net>
    Provided under GPL version 2 or later.
 
    This is the official API definition of libburn.
@@ -4508,11 +4508,21 @@ struct libdax_audioxtr;
     @param xtr Opaque handle to extractor. Gets attached extractor object.
     @param path Address of the audio file to extract. "-" is stdin (but might
                 be not suitable for all futurely supported formats).
-    @param flag Bitfield for control purposes (unused yet, submit 0)
-    @return >0 success
-             0 unsuitable format
+    @param flag Bitfield for control purposes
+                bit0= enable return -3 in some cases which normally return 0
+                      @since 1.5.8
+                bit1= read parameters of a recognized suitable format and
+                      return 2 if normally the return value would be 0 or -3
+                      because of a bad format variant.
+                      @since 1.5.8
+    @return  1 success
+             2 success, but only because of bit1
+             0 unrecognized format, possibly raw
             -1 severe error
             -2 path not found
+            -3 with flag bit0:
+               recognized format with unsuitable parameters (e.g compression)
+               @since 1.5.8
     @since 0.2.4
 */
 int libdax_audioxtr_new(struct libdax_audioxtr **xtr, char *path, int flag);
@@ -4535,6 +4545,18 @@ int libdax_audioxtr_get_id(struct libdax_audioxtr *xtr,
                            char **fmt, char **fmt_info,
                            int *num_channels, int *sample_rate,
                            int *bits_per_sample, int *msb_first, int flag);
+
+
+/** Obtain the audio_format code of a possible WAVE file.
+    @param xtr Opaque handle to extractor
+    @param audio_format returns WAVE Audio Format.
+                        1=Linear quantization, others are unusable
+    @return 1= returned audio_format is valid
+            0= no audio_format available, e.g. because not a WAVE file
+    @since 1.5.8
+*/
+int libdax_audioxtr_get_wavfmt(struct libdax_audioxtr *xtr,
+                               unsigned int *audio_format);
 
 
 /** Obtain a prediction about the extracted size based on internal information

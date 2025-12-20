@@ -1,7 +1,8 @@
 
 /* libdax_audioxtr
    Audio track data extraction facility of libdax and libburn.
-   Copyright (C) 2006 Thomas Schmitt <scdbackup@gmx.net>, provided under GPLv2+
+   Copyright (C) 2006,2025 Thomas Schmitt <scdbackup@gmx.net>,
+   provided under GPLv2+
 */
 
 #ifndef LIBDAX_AUDIOXTR_H_INCLUDED
@@ -183,7 +184,13 @@ struct libdax_audioxtr {
 
  /* == NumSamples * NumChannels * BitsPerSample/8
     This is the number of bytes in the data. */
- unsigned wav_subchunk2_size;
+ unsigned int wav_subchunk2_size;
+
+ /* AudioFormat: 1 = Linear quantization, other values are unsuitable */
+ unsigned int audio_format;
+
+ /* 1= value of audio_format is valid , 0= not valid */
+ unsigned int audio_format_valid;
 
 
  /* Sun Audio, .au */

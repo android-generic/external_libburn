@@ -222,5 +222,6 @@ burn_drive_release_v2;
 burn_get_read_capacity_v2;
 burn_session_get_sectors_v2;
 burn_track_get_sectors_v2;
+libdax_audioxtr_get_wavfmt;
 } LIBBURN4;
 

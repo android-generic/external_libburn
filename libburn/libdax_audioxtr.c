@@ -1,7 +1,8 @@
 
 /* libdax_audioxtr 
    Audio track data extraction facility of libdax and libburn.
-   Copyright (C) 2006 Thomas Schmitt <scdbackup@gmx.net>, provided under GPLv2+
+   Copyright (C) 2006,2025 Thomas Schmitt <scdbackup@gmx.net>,
+   provided under GPLv2+
 */
 
 #ifdef HAVE_CONFIG_H
@@ -34,6 +35,17 @@ extern struct libdax_msgs *libdax_messenger;
 #include "libdax_audioxtr.h"
 
 
+/* @param flag bit0= enable return -3 in some cases which normally return 0
+               bit1= read parameters of a recognized suitable format and
+                     return success even if normally the return value would 
+                     be 0 or -3 because of bad format variant.
+   @return >0 success
+            0 unrecognized format
+           -1 severe error
+           -2 path not found
+           -3 with flag bit0: 
+              recognized format with unsuitable parameters (e.g compression)
+*/
 int libdax_audioxtr_new(struct libdax_audioxtr **xtr, char *path, int flag)
 {
  int ret= -1;
@@ -57,13 +69,21 @@ int libdax_audioxtr_new(struct libdax_audioxtr **xtr, char *path, int flag)
 
  o->wav_data_location= 44;
  o->wav_subchunk2_size= 0;
+ o->audio_format= 1;
+ o->audio_format_valid= 0;
 
  o->au_data_location= 0;
  o->au_data_size= 0xffffffff;
 
- ret= libdax_audioxtr_open(o,0);
- if(ret<=0)
-   {ret= -2*(ret<0); goto failure;}
+ ret= libdax_audioxtr_open(o, (flag & 1) << 1);
+ if(ret<=0) {
+   if(ret == -3) {
+     ret= (flag & 1) ? -3 : 0;
+   } else {
+     ret= -2*(ret<0);
+   }
+   goto failure;
+ }
 
  return(1);
 failure:
@@ -87,6 +107,16 @@ int libdax_audioxtr_destroy(struct libdax_audioxtr **xtr, int flag)
 }
 
 
+/* @param flag bit0= do not complain about unrecognizable format
+               bit1= read parameters of a recognized suitable format and
+                     return 2 even if normally the return value would 
+                     be 0 or -3 because of bad format variant.
+   @return  0= unidentified format
+           -1= cannot open
+           -3= unsuitable non-raw format
+            1= suitable audio encoding
+               (but possibly unsuitable parameters)
+*/
 static int libdax_audioxtr_open(struct libdax_audioxtr *o, int flag)
 {
  int ret;
@@ -105,11 +135,22 @@ static int libdax_audioxtr_open(struct libdax_audioxtr *o, int flag)
  }
  ret= libdax_audioxtr_identify(o,0);
  if(ret<=0) {
+   if(ret == 0) {
+     if(!(flag & 1)) {
+       sprintf(msg,"Audio source file has unrecognizable format : %s",o->path);
+       libdax_msgs_submit(libdax_messenger,-1,0x00020201,
+                          LIBDAX_MSGS_SEV_SORRY, LIBDAX_MSGS_PRIO_HIGH,
+                          msg, 0, 0);
+     }
+     return(0);
+   }
+   if(ret == -2 && (flag & 2))
+     return(2);
    sprintf(msg,"Audio source file has unsuitable format : %s",o->path);
    libdax_msgs_submit(libdax_messenger,-1,0x00020201,
                       LIBDAX_MSGS_SEV_SORRY, LIBDAX_MSGS_PRIO_HIGH,
                       msg, 0, 0);
-   return(0);
+   return(-3);
  }
  ret= libdax_audioxtr_init_reading(o,0);
  if(ret<=0) {
@@ -117,7 +158,7 @@ static int libdax_audioxtr_open(struct libdax_audioxtr *o, int flag)
    libdax_msgs_submit(libdax_messenger,-1,0x00020202,
                       LIBDAX_MSGS_SEV_SORRY, LIBDAX_MSGS_PRIO_HIGH,
                       msg, 0, 0);
-   return(0);
+   return(-3);
  }
  return(1);
 }
@@ -151,6 +192,12 @@ static int libdax_audioxtr_skip(struct libdax_audioxtr *o,
  return(1);
 }
 
+/* @return  0= unidentified format
+           -1= unsuitable or damaged RIFF format
+           -2= unsuitable WAVE parameters
+            1= .wav with suitable audio encoding
+               (but possibly unsuitable parameters)
+*/
 static int libdax_audioxtr_identify_wav(struct libdax_audioxtr *o, int flag)
 {
  int ret, fmt_seen= 0, data_seen= 0;
@@ -191,10 +238,10 @@ static int libdax_audioxtr_identify_wav(struct libdax_audioxtr *o, int flag)
  /* Read RIFF Format header */
  ret= read(o->fd, buf, 4);
  if(ret < 4)
-   return(0);
+   return(-1);
  old_pos+= 4;
  if(strncmp(buf, "WAVE", 4) != 0) /* Format */
-   return(0);
+   return(-1);
  riff_end= pos;
 
  /* Look for SubchunkID "fmt " and "data" */
@@ -202,29 +249,31 @@ static int libdax_audioxtr_identify_wav(struct libdax_audioxtr *o, int flag)
  while(old_pos < riff_end) {
    ret= libdax_audioxtr_skip(o, &old_pos, pos, 0);
    if(ret <= 0)
-     return(0);
+     return(-1);
    ret= read(o->fd, buf, 8);
    if(ret < 8)
-     return(0);
+     return(-1);
    old_pos= pos + 8;
    pos= old_pos + libdax_audioxtr_to_int(o, ubuf + 4, 4, 0); /* SubchunkSize */
 
    if(strncmp(buf,"fmt ", 4) == 0) {
      if(pos - old_pos < 16)
-       return(0);
+       return(-1);
      ret= read(o->fd, buf, 16);
      if(ret < 16)
-       return(0);
+       return(-1);
      old_pos+= 16;
-     if(buf[0]!=1 || buf[1]!=0) /* AudioFormat (1 = Linear quantization) */
-       return(0);
+     o->audio_format= (((unsigned char *) buf)[1] << 8) +
+                      ((unsigned char *) buf)[0];
+     o->audio_format_valid= 1;
      o->msb_first= 0;
      o->num_channels= libdax_audioxtr_to_int(o, ubuf + 2 , 2, 0);
      o->sample_rate= libdax_audioxtr_to_int(o, ubuf + 4, 4, 0);
      o->bits_per_sample= libdax_audioxtr_to_int(o, ubuf + 14, 2, 0);
      sprintf(o->fmt_info,
-             ".wav , num_channels=%d , sample_rate=%d , bits_per_sample=%d",
-             o->num_channels, o->sample_rate, o->bits_per_sample);
+             ".wav , audio_format=0x%x , num_channels=%d , sample_rate=%d , bits_per_sample=%d",
+             o->audio_format, o->num_channels, o->sample_rate,
+             o->bits_per_sample);
      fmt_seen= 1;
 
    } else if(strncmp(buf,"data", 4) == 0) {
@@ -235,13 +284,20 @@ static int libdax_audioxtr_identify_wav(struct libdax_audioxtr *o, int flag)
    }
    if(fmt_seen && data_seen) {
      strcpy(o->fmt,".wav");
+     if(o->audio_format != 1)
+       return(-2);
      return(1);
    }
  }
- return(0);
+ return(-1);
 }
 
 
+/* @return  0= unidentified format
+           -1= unsuitable or damaged Sun Audio
+            1= .au with suitable audio encoding
+               (but possibly unsuitable parameters)
+*/
 static int libdax_audioxtr_identify_au(struct libdax_audioxtr *o, int flag)
 {
  int ret,encoding;
@@ -285,10 +341,18 @@ static int libdax_audioxtr_identify_au(struct libdax_audioxtr *o, int flag)
  sprintf(o->fmt_info,
          ".au , num_channels=%d , sample_rate=%d , bits_per_sample=%d",
          o->num_channels,o->sample_rate,o->bits_per_sample);
- return(o->bits_per_sample>0); /* Audio format must be linear PCM */
+ if(o->bits_per_sample > 0)
+   return(1); /* Audio format must be linear PCM */
+ return(-1);
 }
 
 
+/* @return  0= unidentified format
+           -1= unsuitable or damaged non-raw format
+           -2= unsuitable WAVE parameters
+            1=  suitable audio encoding
+               (but possibly unsuitable parameters)
+*/
 static int libdax_audioxtr_identify(struct libdax_audioxtr *o, int flag)
 {
  int ret;
@@ -356,6 +420,18 @@ int libdax_audioxtr_get_id(struct libdax_audioxtr *o,
  *sample_rate= o->sample_rate;
  *bits_per_sample= o->bits_per_sample;
  *msb_first= o->msb_first;
+ return(1);
+}
+
+
+int libdax_audioxtr_get_wavfmt(struct libdax_audioxtr *xtr,
+                               unsigned int *audio_format)
+{
+ if(!xtr->audio_format_valid) {
+   *audio_format= 0;
+   return(0);
+ }
+ *audio_format= xtr->audio_format;
  return(1);
 }
 
