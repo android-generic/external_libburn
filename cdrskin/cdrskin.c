@@ -1,6 +1,6 @@
 
 /*
- cdrskin.c , Copyright 2006-2023 Thomas Schmitt <scdbackup@gmx.net>
+ cdrskin.c , Copyright 2006-2025 Thomas Schmitt <scdbackup@gmx.net>
 Provided under GPL version 2 or later.
 
 A cdrecord compatible command line interface for libburn.
@@ -1178,6 +1178,7 @@ int Cdrtrack_extract_audio(struct CdrtracK *track, int *fd, off_t *xtr_size,
  struct libdax_audioxtr *xtr= NULL;
  char *fmt,*fmt_info;
  int num_channels,sample_rate,bits_per_sample,msb_first,ret;
+ unsigned int audio_format;
 
  *fd= -1;
 
@@ -1200,16 +1201,37 @@ int Cdrtrack_extract_audio(struct CdrtracK *track, int *fd, off_t *xtr_size,
            track->source_path);
  }
 
- ret= libdax_audioxtr_new(&xtr,track->source_path,0);
+ ret= libdax_audioxtr_new(&xtr,track->source_path, 1 | 2);
+ if(ret == -3) {
+   fprintf(stderr,"cdrskin: FATAL : Inappropriate audio coding in '%s'.\n",
+                  track->source_path);
+   {ret= -3; goto ex;}
+ }
  if(ret<=0)
    return(ret);
  libdax_audioxtr_get_id(xtr,&fmt,&fmt_info,
                      &num_channels,&sample_rate,&bits_per_sample,&msb_first,0);
- if((strcmp(fmt,".wav")!=0 && strcmp(fmt,".au")!=0) || 
+ ret= libdax_audioxtr_get_wavfmt(xtr, &audio_format);
+ if(ret <= 0)
+   audio_format= 1;
+ if((strcmp(fmt,".wav")!=0 && strcmp(fmt,".au")!=0) || audio_format != 1 ||
     num_channels!=2 || sample_rate!=44100 || bits_per_sample!=16) {
-   fprintf(stderr,"cdrskin: ( %s )\n",fmt_info);
    fprintf(stderr,"cdrskin: FATAL : Inappropriate audio coding in '%s'.\n",
                   track->source_path);
+   fprintf(stderr, "cdrskin: NOTE : Recognized audio file properties:\n");
+   fprintf(stderr, "cdrskin: NOTE :   %s\n", fmt_info);
+   if(strcmp(fmt, ".wav") != 0 && strcmp(fmt, ".au") != 0)
+     fprintf(stderr,
+     "cdrskin: FATAL : Audio data were not recognized as WAVE or SUN Audio\n");
+   if(audio_format != 1)
+     fprintf(stderr,
+               "cdrskin: FATAL : Audio data are not announced as plain PCM\n");
+   if(num_channels != 2)
+     fprintf(stderr, "cdrskin: FATAL : Audio data are not stereo\n");
+   if(sample_rate != 44100)
+     fprintf(stderr, "cdrskin: FATAL : Audio sample rate is not 44100 Hz\n");
+   if(bits_per_sample != 16)
+     fprintf(stderr, "cdrskin: FATAL : Audio sample size is not 16 bit\n");
    {ret= -3; goto ex;}
  }
  libdax_audioxtr_get_size(xtr,xtr_size,0);
