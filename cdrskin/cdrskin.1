@@ -2,7 +2,7 @@
 .\" First parameter, NAME, should be all caps
 .\" Second parameter, SECTION, should be 1-8, maybe w/ subsection
 .\" other parameters are allowed: see man(7), man(1)
-.TH CDRSKIN 1 "Version 1.5.7, Jun 07, 2023"
+.TH CDRSKIN 1 "Version 1.5.7, Dec 20, 2025"
 .\" Please adjust this date whenever revising the manpage.
 .\"
 .\" Some roff macros, for reference:
@@ -357,15 +357,28 @@ With DVD media print "book type:" and a media type text. With BD media
 print "Mounted Media:" and media type text.
 .TP 
 .BI \-audio
-Announces that the subsequent tracks are to be burned as audio.
+Announce that the subsequent tracks are to be burned as audio.
 The source is supposed to be uncompressed headerless PCM, 44100 Hz, 16 bit,
 stereo. For little-endian byte order (which is usual on PCs) use option
 -swab. Unless marked explicitly by option -data, input files with suffix
 ".wav" are examined whether they have a header in MS-WAVE format confirming
-those parameters and eventually raw audio data get extracted and burned as
+those parameters. If so, then raw audio data get extracted and burned as
 audio track. Same is done for suffix ".au" and SUN Audio.
 .br
 Option -audio may be used only with CD media and not with DVD or BD.
+.TP 
+.BI \-\-audio_not_raw
+Demand that all audio track sources are recognizable MS-WAVE or SUN Audio
+files with suitable parameters. If this demand is not fulfilled, then the
+program run will end without burning.
+.br
+All audio track source files will be examined and the raw audio data will be
+extracted as appropriate with the recognized file format.
+.br
+Without this option any unrecognizable audio track source is treated as raw
+audio data and burned as is. Only recognized WAVE or SUN Audio track sources
+with unsuitable parameters cause a refusal to burn. Only track source files
+with suffix ".wav" or ".au" are considered for recognition.
 .TP 
 .BI blank= type
 Blank a CD-RW, DVD-RW, or format a DVD-RW, DVD+RW, DVD-RAM, BD.

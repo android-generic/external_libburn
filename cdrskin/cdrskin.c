@@ -869,6 +869,9 @@ struct CdrtracK {
  int cdxa_conversion; /* bit0-30: for burn_track_set_cdxa_conv()
                          bit31  : ignore bits 0 to 30
                        */
+ /** If 1 : refuse to burn audio files of unrecognized format */
+ int audio_not_raw;
+
  char isrc[13];
 
  char *index_string;
@@ -923,6 +926,7 @@ int Cdrtrack_set_track_type(struct CdrtracK *o, int track_type, int flag);
     @param flag Bitfield for control purposes:
                 bit0= do not set parameters by Cdrskin_get_source()
                 bit1= track is originally stdin
+                bit2= set .audio_not_raw
 */
 int Cdrtrack_new(struct CdrtracK **track, struct CdrskiN *boss,
                  int trackno, int flag)
@@ -959,6 +963,7 @@ int Cdrtrack_new(struct CdrtracK **track, struct CdrskiN *boss,
  o->track_type_by_default= 1;
  o->swap_audio_bytes= 0;
  o->cdxa_conversion= 0;
+ o->audio_not_raw= !!(flag & 4);
  o->isrc[0]= 0;
  o->index_string= NULL;
  o->sao_pregap= -1;
@@ -1168,7 +1173,8 @@ int Cdrtrack_get_fifo(struct CdrtracK *track, struct CdrfifO **fifo, int flag)
     @return -3 identified as .wav but with cdrecord-inappropriate parameters
             -2 could not open track source, no use in retrying
             -1 severe error
-             0 not appropriate to extract, burn plain file content
+             0 not an audio track or data not appropriate to extract
+               (either burn plain file content or refuse to burn)
              1 to be extracted, *fd is a filedescriptor delivering raw data
 */
 int Cdrtrack_extract_audio(struct CdrtracK *track, int *fd, off_t *xtr_size,
@@ -1191,7 +1197,7 @@ int Cdrtrack_extract_audio(struct CdrtracK *track, int *fd, off_t *xtr_size,
  if(l>=3)
    if(strcmp(track->source_path+l-3,".au")==0)
      ok= 1;
- if(!ok)
+ if((!ok) && ((!track->audio_not_raw) || track->track_type_by_default))
    return(0);
 
  if(track->track_type_by_default) {
@@ -1409,6 +1415,14 @@ int Cdrtrack_open_source_path(struct CdrtracK *track, int *fd, int flag)
    if(is_wav==-3)
      return(0);
    if(is_wav==0) {
+     if(track->track_type == BURN_AUDIO && track->audio_not_raw) {
+       fprintf(stderr,
+               "cdrskin: FATAL : No acceptable audio format in '%s'\n",
+               track->source_path);
+       fprintf(stderr,
+    "cdrskin: FATAL : Option --audio_not_raw allows only WAVE or SUN audio\n");
+       return(0);
+     }
      if(track->track_type != BURN_MODE1 ||
         (track->cdxa_conversion & 0x7fffffff))
        flag&= ~4;                  /* Better avoid O_DIRECT with odd sectors */
@@ -2017,6 +2031,10 @@ struct CdrpreskiN {
      any track arguments */
  char write_mode_name[80];
 
+ /** If 1 : refuse to burn audio files of unrecognized format */
+ int audio_not_raw;
+
+
 #ifndef Cdrskin_extra_leaN
 
  /** List of startupfiles */
@@ -2081,6 +2099,7 @@ int Cdrpreskin_new(struct CdrpreskiN **preskin, int flag)
  o->drive_scsi_dev_family= 0;
  o->drive_blocking= 0;
  strcpy(o->write_mode_name,"DEFAULT");
+ o->audio_not_raw= 0;
 
 #ifndef Cdrskin_extra_leaN
  o->rc_filename_count= Cdrpreskin_rc_nuM;
@@ -2623,6 +2642,10 @@ return:
    } else if(strcmp(argv[i],"--allow_untested_media")==0) {
      o->allow_untested_media= 1;
 
+   } else if(strcmp(argv[i],"--audio_not_raw")==0) {
+     o->audio_not_raw= 1;
+
+   } else if(strncmp(argpt,"-blank=",7)==0) {
    } else if(strcmp(argpt, "blank=help") == 0 ||
              strcmp(argpt, "-blank=help") == 0) {
 
@@ -2856,6 +2879,8 @@ set_dev:;
          " --any_track        allow source_addresses to match '^-.' or '='\n");
      printf(
          " assert_write_lba=<lba>  abort if not next write address == lba\n");
+     printf(
+    " --audio_not_raw    refuse to burn audio files of unrecognized format\n");
      printf(
       " cd_start_tno=<number>  set number of first track in CD SAO session\n");
      printf(
@@ -3554,6 +3579,9 @@ struct CdrskiN {
  int swap_audio_bytes;
  int track_modemods;
 
+ /** If 1 : refuse to burn audio files of unrecognized format */
+ int audio_not_raw;
+
  /** CDRWIN cue sheet file */
  char cuefile[Cdrskin_adrleN]; 
  int use_cdtext;
@@ -3773,6 +3801,7 @@ int Cdrskin_new(struct CdrskiN **skin, struct CdrpreskiN *preskin, int flag)
  o->sao_pregap= -1;
  o->sao_postgap= -1;
  o->track_modemods= 0;
+ o->audio_not_raw= preskin->audio_not_raw;
  o->track_type_by_default= 1;
  for(i=0;i<Cdrskin_track_maX;i++)
    o->tracklist[i]= NULL;
@@ -7423,7 +7452,7 @@ int Cdrskin_cdrtracks_from_session(struct CdrskiN *skin,
  for(i= 0; i < num_tracks; i++) {
    /* Create Cdrtrack without reading parameters from skin */
    ret= Cdrtrack_new(&(skin->tracklist[skin->track_counter]), skin,
-                     skin->track_counter, 1);
+                     skin->track_counter, 1 | ((!!skin->audio_not_raw) << 2));
    if(ret <= 0) {
      fprintf(stderr,
              "cdrskin: FATAL : Creation of track control object failed.\n");
@@ -8454,6 +8483,9 @@ set_abort_max_wait:;
    } else if(strcmp(argpt,"-audio")==0) {
      skin->track_type= BURN_AUDIO;
      skin->track_type_by_default= 0;
+
+   } else if(strcmp(argv[i],"--audio_not_raw")==0) {
+     /* is handled in Cdrpreskin_setup() */;
 
    } else if(strncmp(argpt,"-blank=",7)==0) {
      cpt= argpt + 7;
@@ -9532,7 +9564,8 @@ track_too_large:;
      }
      ret= Cdrtrack_new(&(skin->tracklist[skin->track_counter]),skin,
                        skin->track_counter,
-                       (strcmp(skin->source_path,"-")==0)<<1);
+                       ((strcmp(skin->source_path,"-") == 0) << 1) |
+                       ((!!skin->audio_not_raw) << 2));
      if(ret<=0) {
        fprintf(stderr,
                "cdrskin: FATAL : Creation of track control object failed.\n");
