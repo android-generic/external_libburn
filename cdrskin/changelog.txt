@@ -14242,7 +14242,7 @@ Updated change log
 * Bug fix: Overburning with cdrskin option -force ended by a libburn error
 
 
-2023.06.07.183206  []
+2023.06.07.183206  [f4a09e9]
 Makefile.am
 configure.ac
 libburn/libburn.h
@@ -14252,20 +14252,176 @@ cdrskin/README
 cdrskin/cdrskin_timestamp.h
 Made number transition to 1.5.7
 
-07 Jun 2023  []
+07 Jun 2023  [c8ceb73]
 ChangeLog
 cdrskin/changelog.txt
 Updated change log
+
+20 Jun 2023  [046f581]
+cdrskin/cdrskin_eng.html
+Changed gpg key server recommendation to keyserver.ubuntu.com.
+Corrected repo instructions from SVN to git.
+
+2023.09.12.132011  [ca29b77]
+cdrskin/cdrskin.c
+Checking length of pseudo-drive address to prevent possible overflow
+
+2024.02.26.145623  [ddebbf1]
+libburn/file.h
+Bug fix: burn_offst_source_new() parameter "size" rolled over at 2 exp 31
+
+2024.02.26.145811  [84e8efe]
+libburn/structure.c
+Changed a byte size variable from int to off_t. Currently only used with CD DAO
+and thus not really necessary.
+
+2024.02.26.150632  [069b4ed]
+libburn/mmc.c
+Removed use of undefined data by a rarely occuring error message
+
+2024.02.27.194737  [17a020e]
+libburn/libburn.h
+libburn/structure.c
+libburn/mmc.h
+libburn/mmc.c
+Augmented struct burn_toc_entry by new off_t block addresses and counters
+
+2024.03.01.185046  [d48bbb4]
+configure.ac
+libburn/libburn.h
+libburn/transport.h
+libburn/drive.c
+libburn/write.c
+libburn/async.c
+libburn/mmc.h
+libburn/mmc.c
+libburn/libburn.ver
+New struct burn_progress_v2 and API call burn_drive_get_status_v2()
+
+2024.03.02.131145  [29bfd7e]
+libburn/libburn.h
+libburn/transport.h
+libburn/drive.c
+libburn/libburn.ver
+New API call burn_disc_track_lba_nwa_v2()
+
+2024.03.03.105146  [f0d9795]
+libburn/libburn.h
+libburn/structure.h
+libburn/structure.c
+libburn/write.c
+libburn/sector.c
+libburn/libburn.ver
+New API calls burn_disc_get_sectors_v2(), burn_session_get_sectors_v2(),
+burn_track_get_sectors_v2()
+
+2024.03.03.152344  [e5a8d91]
+libburn/libburn.h
+libburn/transport.h
+libburn/drive.h
+libburn/drive.c
+libburn/mmc.c
+libburn/read.c
+libburn/libburn.ver
+New API call burn_get_read_capacity_v2()
+
+2024.03.03.201314  [f84d038]
+libburn/transport.h
+libburn/write.c
+libburn/mmc.h
+libburn/mmc.c
+Removed remaining 31/32-bit bottlenecks from stdio writing
+
+2024.03.09.175618  [51f4312]
+libburn/structure.c
+Comitted file which was forgotten with commit f0d9795
+
+2024.04.27.162735  [6fb158b]
+libburn/drive.c
+Bug fix: Possible wrong result on Linux when translating /dev/sr address
+         to /dev/sg
+
+2024.09.15.141244  [a63fa82]
+libburn/sg-linux.c
+Bug fix: ATA and SATA drives under sg did not register their SCSI address tuple
+
+2024.09.20.162105  [5ff9e12]
+libburn/libburn.h
+libburn/drive.c
+libburn/libburn.ver
+New API call burn_drive_release_v2()
+  
+19 Oct 2024  [434432f]
+doc/cookbook.txt
+Fixed a typo in the cookbook
+
+26 Nov 2024  [d537f9d]
+test/poll.c
+Bug fix: Faulty signal handler prototype spoiled compilation under C23
+
+24 Mar 2025  [10814fe]
+configure.ac
+Added to configure.ac explicit checks for stdint.h, inttypes.h, stdlib.h
+because slibtool does not put them into ./configure by default
+
+2025.11.19.151146  [37a8e0c]
+cdrskin/cdrskin.c
+Improved messages when drive_scsi_dev_family=scd --devices finds no drive
+
+2025.12.20.085210  [c802100]
+libburn/libburn.h
+libburn/libdax_audioxtr.h
+libburn/libdax_audioxtr.c
+libburn/libburn.ver
+New API call libdax_audioxtr_get_wavfmt(),
+new flag bits 0 and 1 with libdax_audioxtr_new()
+
+2025.12.20.085449  [1c4261b]
+cdrskin/cdrskin.c
+Bug fix: WAVE files with unsuitable audio format were read as raw audio file.
+Thanks Niels Möller.
+
+2025.12.20.210858  [5a760fe]
+cdrskin/cdrskin.c
+cdrskin/cdrskin.1
+New cdrskin option --audio_not_raw
+
+20 Dec 2025  [cd72a95]
+cdrskin/cdrskin.1
+Clarified in man cdrskin the rules for automatic audio track recognition
+
+------------------------------------ cycle  - cdrskin-1.5.7 - 2025.12.21.121903
+* Bug fix: burn_offst_source_new() parameter "size" rolled over at 2 exp 31
+* Bug fix: ATA and SATA drives under sg did not register their SCSI address
+           tuple
+* Bug fix: WAVE files with unsuitable audio format were read as raw audio file.
+           Thanks Niels Möller.
+* Augmented struct burn_toc_entry by new off_t block addresses and counters
+* New struct burn_progress_v2 and API call burn_drive_get_status_v2()
+* New API call burn_disc_track_lba_nwa_v2()
+* New API calls burn_disc_get_sectors_v2(), burn_session_get_sectors_v2(),
+  burn_track_get_sectors_v2()
+* New API call burn_get_read_capacity_v2()
+* New API call burn_drive_release_v2()
+* New cdrskin option --audio_not_raw
+* Removed remaining 31/32-bit bottlenecks from stdio writing
+
+21 Dec 2025  []
+ChangeLog
+cdrskin/cdrskin_eng.html
+cdrskin/changelog.txt
+Updated change log
+
+
+  []
+>>> let libburner and telltoc use _v2
 
 
   []
 libburn/cleanup.c
 >>> SIGCONT in non_signal_list : local but not in git
 
-
-
 ------------------------------------ cycle  - cdrskin-1.5.7 - 
-
 
 ------------------------------------ cycle  - cdrskin-1.5.7 - 
 

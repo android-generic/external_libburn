@@ -1,7 +1,20 @@
 git clone git@dev.lovelyhq.com:libburnia/libburn.git
 (to become libburn-1.5.8 or higher)
 ===============================================================================
-- no novelties yet -
+* Bug fix: burn_offst_source_new() parameter "size" rolled over at 2 exp 31
+* Bug fix: ATA and SATA drives under sg did not register their SCSI address
+           tuple
+* Bug fix: WAVE files with unsuitable audio format were read as raw audio file.
+           Thanks Niels Möller.
+* Augmented struct burn_toc_entry by new off_t block addresses and counters
+* New struct burn_progress_v2 and API call burn_drive_get_status_v2()
+* New API call burn_disc_track_lba_nwa_v2()
+* New API calls burn_disc_get_sectors_v2(), burn_session_get_sectors_v2(),
+  burn_track_get_sectors_v2()
+* New API call burn_get_read_capacity_v2()
+* New API call burn_drive_release_v2()
+* New cdrskin option --audio_not_raw
+* Removed remaining 31/32-bit bottlenecks from stdio writing
 
 
 libburn-1.5.6.tar.gz Wed Jun 07 2023

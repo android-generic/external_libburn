@@ -282,14 +282,22 @@ Bug fixes towards cdrskin-1.5.4:
 <DT><H3>Development snapshot, version 1.5.7 :</H3></DT>
 <DD>Enhancements towards current stable version 1.5.6:
 <UL>
-<LI>none yet</LI>
+<LI>
+New cdrskin option --audio_not_raw
+</LI>
 <!--
 <LI>none yet</LI>
 -->
 </UL>
 Bug fixes towards cdrskin-1.5.6:
 <UL>
-<LI>none yet</LI>
+<LI>
+ATA and SATA drives under sg did not register their SCSI address tuple
+</LI>
+<LI>
+WAVE files with unsuitable audio format were read as raw audio file.
+Thanks Niels M&ouml;ller.
+</LI>
 <!--
 <LI>none yet</LI>
 -->
