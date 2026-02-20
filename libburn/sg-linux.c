@@ -135,7 +135,13 @@ Hint: You should also look into sg-freebsd-port.c, which is a younger and
 #include <fcntl.h>
 #include <sys/ioctl.h>
 #include <string.h>
+
+#ifdef HAVE_POLL_H
+#include <poll.h>
+#else
 #include <sys/poll.h>
+#endif
+
 #include <linux/hdreg.h>
 #include <stdlib.h>
 #include <sys/utsname.h>
