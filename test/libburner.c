@@ -270,7 +270,7 @@ int libburner_aquire_by_driveno(int *driveno)
 	continue;
 		ret = burn_drive_info_forget(&(drive_list[i]),0);
 		if (ret != 1)
-			fprintf(stderr, "Cannot drop drive %d. Please report \"ret=%d\" to libburn-hackers@pykix.org\n",
+			fprintf(stderr, "Cannot drop drive %d. Please report \"ret=%d\" to pkg-libburnia-devel@alioth-lists.debian.net\n",
 				i, ret);
 		else
 			printf("Dropped unwanted drive %d\n",i);

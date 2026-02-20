@@ -97,7 +97,7 @@ burn_os_free_buffer()   delete a buffer obtained by burn_os_alloc_buffer().
 
 
 Porting hints are marked by the text "PORTING:".
-Send feedback to libburn-hackers@pykix.org .
+Send feedback to  pkg-libburnia-devel@alioth-lists.debian.net .
 
 Hint: You should also look into sg-freebsd-port.c, which is a younger and
       in some aspects more straightforward implementation of this interface.

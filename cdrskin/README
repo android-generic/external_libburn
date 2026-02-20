@@ -275,9 +275,6 @@ under "Usage examples". Those raw files need option -audio and in most cases
 option -swab to mark them as little-endian/Intel/LSB-first 16-bit data.
 Incorrect endianness setting results in random noise on CD.
 
-I myself am not into audio. So libburn-hackers@pykix.org might be the
-best address for suggestions, requests and bug reports.
-
 
                           DVD+RW , DVD-RAM , BD-RE
 
@@ -568,7 +565,7 @@ damage did not occur in 13 years of development. But one never knows ...
 ------------------------------------------------------------------------------
 
 Interested users are invited to participate in the development of cdrskin.
-Contact: scdbackup@gmx.net or libburn-hackers@pykix.org .
+Contact: scdbackup@gmx.net or pkg-libburnia-devel@alioth-lists.debian.net .
 We will keep copyright narrow but will of course acknowledge valuable
 contributions in a due way.
 

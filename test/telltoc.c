@@ -202,7 +202,7 @@ int telltoc_aquire_by_driveno(int *driveno, int silent_drive)
 	continue;
 		ret = burn_drive_info_forget(&(drive_list[i]),0);
 		if (ret != 1)
-			fprintf(stderr, "Cannot drop drive %d. Please report \"ret=%d\" to libburn-hackers@pykix.org\n",
+			fprintf(stderr, "Cannot drop drive %d. Please report \"ret=%d\" to pkg-libburnia-devel@alioth-lists.debian.net\n",
 				i, ret);
 		else
 			fprintf(stderr, "Dropped unwanted drive %d\n",i);

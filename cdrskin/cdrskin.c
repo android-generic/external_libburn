@@ -2272,7 +2272,7 @@ int Cdrpreskin_queue_msgs(struct CdrpreskiN *o, int flag)
  break;
    if(ret<0) {
      fprintf(stderr,
-           "cdrskin: NOTE : Please inform libburn-hackers@pykix.org about:\n");
+             "cdrskin: NOTE : Please inform pkg-libburnia-devel@alioth-lists.debian.net about:\n");
      fprintf(stderr,
            "cdrskin:        burn_msgs_obtain() returns %d\n",ret);
  break;
@@ -3223,7 +3223,7 @@ set_severities:;
      int major, minor, micro;
 
      printf(
-"Cdrecord 2.01a27 Emulation. Copyright (C) 2006-2023, see libburnia-project.org\n");
+"Cdrecord 2.01a27 Emulation. Copyright (C) 2006-2025, see libburnia-project.org\n");
      if(o->fallback_program[0]) {
        char *hargv[2];
 
@@ -3340,7 +3340,7 @@ dev_too_long:;
      lret = burn_drive_convert_fs_adr(link_adr,o->device_adr);
      if(lret<0) {
        fprintf(stderr,
-           "cdrskin: NOTE : Please inform libburn-hackers@pykix.org about:\n");
+               "cdrskin: NOTE : Please inform pkg-libburnia-devel@alioth-lists.debian.net about:\n");
        fprintf(stderr,
 	   "cdrskin:        burn_drive_convert_fs_adr() returned %d\n",lret);
      }
@@ -4221,7 +4221,7 @@ aborted:;
        if(ret==1 || ret==2)
      continue;
        fprintf(stderr,
-           "cdrskin: NOTE : Please inform libburn-hackers@pykix.org about:\n");
+               "cdrskin: NOTE : Please inform pkg-libburnia-devel@alioth-lists.debian.net about:\n");
        fprintf(stderr,
            "cdrskin:        burn_drive_info_forget() returns %d\n",ret);
      }
