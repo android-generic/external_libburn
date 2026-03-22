@@ -1,6 +1,6 @@
 
 /* Copyright (c) 2004 - 2006 Derek Foreman, Ben Jansens
-   Copyright (c) 2006 - 2017 Thomas Schmitt <scdbackup@gmx.net>
+   Copyright (c) 2006 - 2026 Thomas Schmitt <scdbackup@gmx.net>
    Provided under GPL version 2 or later.
 */
 
@@ -46,7 +46,7 @@ struct burn_write_opts *burn_write_opts_new(struct burn_drive *drive)
 	opts->simulate = 0;
 	opts->underrun_proof = drive->mdata->p2a_valid > 0 &&
 	                       drive->mdata->underrun_proof;
-	opts->perform_opc = 1;
+	opts->perform_opc = 0;
 	opts->obs = -1;
 
 #ifdef Libburn_dvd_always_obs_paD
@@ -199,10 +199,21 @@ int burn_write_opts_set_underrun_proof(struct burn_write_opts *opts,
 	return 0;
 }
 
+/** NOTE: This call is traditionally without any effect on the operations of
+          libburn. Due to this 20 year old tradition it will stay so.
+*/
 void burn_write_opts_set_perform_opc(struct burn_write_opts *opts, int opc)
 {
-	opts->perform_opc = opc;
+	/* opts->perform_opc = opc */;
 }
+
+int burn_write_opts_set_perform_opc_v2(struct burn_write_opts *opts, int opc)
+{
+	if (opc < 0 || opc > 2)
+		return 0;
+	opts->perform_opc = opc;
+	return 1;
+}	
 
 void burn_write_opts_set_has_mediacatalog(struct burn_write_opts *opts,
 					  int has_mediacatalog)

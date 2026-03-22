@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: t; tab-width: 8; c-basic-offset: 8; -*- */
 
 /* Copyright (c) 2004 - 2006 Derek Foreman, Ben Jansens
-   Copyright (c) 2006 - 2024 Thomas Schmitt <scdbackup@gmx.net>
+   Copyright (c) 2006 - 2026 Thomas Schmitt <scdbackup@gmx.net>
    Provided under GPL version 2 or later.
 */
 
@@ -2851,6 +2851,8 @@ void mmc_read_lead_in(struct burn_drive *d, struct buffer *buf)
 void mmc_perform_opc(struct burn_drive *d)
 {
 	struct command *c;
+	int key, asc, ascq;
+	char *msg = NULL;
 
 	c = &(d->casual_command);
 	mmc_start_if_needed(d, 0);
@@ -2863,7 +2865,28 @@ void mmc_perform_opc(struct burn_drive *d)
 	c->page = NULL;
 	c->dir = NO_TRANSFER;
 	c->timeout = Libburn_mmc_opc_timeouT;
+	libdax_msgs_submit(libdax_messenger, d->global_index, 0x00000002,
+			   LIBDAX_MSGS_SEV_DEBUG, LIBDAX_MSGS_PRIO_ZERO,
+			   "Performing SEND OPC INFORMATION", 0, 0);
 	d->issue_command(d, c);
+	if (c->error) {
+		spc_decode_sense(c->sense, 0, &key, &asc, &ascq);
+		if (key != 0 && d->silent_on_scsi_error != 1) {
+			BURN_ALLOC_MEM_VOID(msg, char, 256);
+			sprintf(msg,
+			      "SEND OPC INFORMATION failed with SCSI error: ");
+			scsi_error_msg(d, c->sense, 14, msg + strlen(msg), 
+					&key, &asc, &ascq);
+			libdax_msgs_submit(libdax_messenger, d->global_index,
+				0x000201af,
+				d->silent_on_scsi_error == 3 ?
+					LIBDAX_MSGS_SEV_DEBUG :
+					LIBDAX_MSGS_SEV_WARNING,
+				LIBDAX_MSGS_PRIO_HIGH, msg, 0, 0);
+		}
+	}
+ex:;
+	BURN_FREE_MEM(msg);
 }
 
 

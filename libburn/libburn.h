@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: t; tab-width: 8; c-basic-offset: 8; -*- */
 
 /* Copyright (c) 2004 - 2006 Derek Foreman, Ben Jansens
-   Copyright (c) 2006 - 2025 Thomas Schmitt <scdbackup@gmx.net>
+   Copyright (c) 2006 - 2026 Thomas Schmitt <scdbackup@gmx.net>
    Provided under GPL version 2 or later.
 
    This is the official API definition of libburn.
@@ -3314,14 +3314,32 @@ int  burn_write_opts_set_simulate(struct burn_write_opts *opts, int sim);
 int burn_write_opts_set_underrun_proof(struct burn_write_opts *opts,
 				       int underrun_proof);
 
-/** Sets whether to use opc or not with the write_opts struct
+/** NOTE: This call is traditionally without any effect on the operations of
+          libburn. Due to this 20 year old tradition it will stay so.
+          Use  burn_write_opts_set_perform_opc_v2()  if real Optimum Power
+          Calibration is desired.
+ 
+    Wrong traditional description:
+    Sets whether to use opc or not with the write_opts struct
     @param opts The write opts to change
-    @param opc If non-zero, optical power calibration will be performed at
+    @param opc If non-zero, optimum power calibration will be performed at
                start of burn
 	 
 */
 void burn_write_opts_set_perform_opc(struct burn_write_opts *opts, int opc);
 
+/* ts C60319 */
+/** Control whether and when to use Optimum Power Calibration (OPC).
+    @param opts The write opts to change
+    @param opc  0= Do not perform OPC (default)
+                1= Perform OPC like growisofs does:
+                   Only with DVD-R[W] and only if the drive does not indicate
+                   the presence of internal OPC table entries.
+                2= Perform OPC unconditionally on all media types.
+    @return     1=opc value was accepted, 0=opc value was rejected
+    @since 1.5.8
+*/
+int burn_write_opts_set_perform_opc_v2(struct burn_write_opts *opts, int opc);
 
 /** The Q sub-channel of a CD may contain a Media Catalog Number of 13 decimal
     digits. This call sets the string of digits, but does not yet activate it

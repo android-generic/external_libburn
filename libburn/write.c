@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: t; tab-width: 8; c-basic-offset: 8; -*- */
 
 /* Copyright (c) 2004 - 2006 Derek Foreman, Ben Jansens
-   Copyright (c) 2006 - 2024 Thomas Schmitt <scdbackup@gmx.net>
+   Copyright (c) 2006 - 2026 Thomas Schmitt <scdbackup@gmx.net>
    Provided under GPL version 2 or later.
 */
 
@@ -1054,6 +1054,9 @@ int burn_write_session(struct burn_write_opts *o, struct burn_session *s)
 	struct burn_drive *d = o->drive;
 	int i, ret;
 
+	if (o->perform_opc == 2 && !o->simulate)
+		d->perform_opc(d);
+
 	if (o->write_type == BURN_WRITE_SAO) {
 		ret = burn_write_leadin_cdtext(o, s, 0);
 		if (ret <= 0)
@@ -1576,12 +1579,14 @@ int burn_disc_open_track_dvd_minus_r(struct burn_write_opts *o,
 			LIBDAX_MSGS_SEV_DEBUG, LIBDAX_MSGS_PRIO_ZERO, msg,0,0);
 	if (nwa > d->nwa)
 		d->nwa = nwa;
-	/* ts A70214 : eventually adjust already expanded size of track */
+	/* ts A70214 : possibly adjust already expanded size of track */
 	burn_track_apply_fillup(s->track[tnum], d->media_capacity_remaining,1);
 
 #ifdef Libburn_pioneer_dvr_216d_with_opC
 	fprintf(stderr, "libburn_DEBUG: Libburn_pioneer_dvr_216d_with_opC : num_opc_tables = %d\n", d->num_opc_tables);
-	if (d->num_opc_tables <= 0 && !o->simulate) {
+	if (o->perform_opc) {
+		fprintf(stderr, "libburn_DEBUG: Libburn_pioneer_dvr_216d_with_opC : OPC was already performed due to API setting\n");
+	} else if (d->num_opc_tables <= 0 && !o->simulate) {
 		fprintf(stderr, "libburn_DEBUG: Libburn_pioneer_dvr_216d_with_opC : performing OPC\n");
 		d->perform_opc(d);
 		fprintf(stderr, "libburn_DEBUG: Libburn_pioneer_dvr_216d_with_opC : done\n");
@@ -2088,6 +2093,16 @@ int burn_dvd_write_session(struct burn_write_opts *o,
 {
 	int i, ret, multi_mem;
         struct burn_drive *d = o->drive;
+
+	if (d->current_profile == 0x11 || d->current_profile == 0x14 ||
+	    d->current_profile == 0x15) {
+		if (((o->perform_opc == 1 && d->num_opc_tables <= 0) ||
+	             o->perform_opc == 2) && !o->simulate)
+			d->perform_opc(d);
+	} else {
+		if (o->perform_opc == 2)
+			d->perform_opc(d);
+	}
 
 	/* ts A90108 */
 	if (d->current_profile == 0x41 && d->status == BURN_DISC_APPENDABLE &&

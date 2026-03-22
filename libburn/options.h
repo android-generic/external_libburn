@@ -1,6 +1,6 @@
 
 /* Copyright (c) 2004 - 2006 Derek Foreman, Ben Jansens
-   Copyright (c) 2006 - 2013 Thomas Schmitt <scdbackup@gmx.net>
+   Copyright (c) 2006 - 2026 Thomas Schmitt <scdbackup@gmx.net>
    Provided under GPL version 2 or later.
 */
 
@@ -35,9 +35,13 @@ struct burn_write_opts
 	    underruns if not enough data is available to keep up with the
 	    drive. */
 	unsigned int underrun_proof:1;
-	/** Perform calibration of the drive's laser before beginning the
-	    write. */
-	unsigned int perform_opc:1;
+	/** Perform Optimum Power Calibration before beginning to write:
+            0= no OPC
+            1= OPC as of growisofs tradition:
+	       Only with DVD-R[W], only if burn_drive.num_opc_tables is 0
+            2= unconditional OPC on all media types
+	*/
+	unsigned int perform_opc:2;
 
 	/* ts A61219 : Output block size to trigger buffer flush if hit.
 			 -1 with CD, 32 kB with DVD */
