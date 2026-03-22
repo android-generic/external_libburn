@@ -2,7 +2,7 @@
 .\" First parameter, NAME, should be all caps
 .\" Second parameter, SECTION, should be 1-8, maybe w/ subsection
 .\" other parameters are allowed: see man(7), man(1)
-.TH CDRSKIN 1 "Version 1.5.7, Feb 06, 2026"
+.TH CDRSKIN 1 "Version 1.5.7, Mar 20, 2026"
 .\" Please adjust this date whenever revising the manpage.
 .\"
 .\" Some roff macros, for reference:
@@ -1373,6 +1373,21 @@ interpretation of eventual startup files. See section FILES below.
 Adds a newline character to each pacifier line that would elsewise be
 overwritten by the next pacifier line. Such lines are emitted during a
 run of writing, formatting, or blanking if option -v is given. 
+.TP
+.BI \--perform_opc
+Order the drive to perform Optimum Power Calibration (OPC) before writing
+begins. Many drives do their own power calibration even without explicit order.
+.br
+So this option may or may not be beneficial. Use this only if you suspect burn
+failures have happened because of poor compatibility between drive and medium.
+.TP
+.BI \--perform_opc_growisofs
+Order the drive to perform Optimum Power Calibration before writing begins,
+but only with DVD-R and unformatted DVD-RW and only if the drive offers no OPC
+table entries. This is what growisofs does by default.
+.br
+It may or may not be beneficial. Use this option only if you suspect burn
+failures have happened because of poor compatibility between drive and medium.
 .TP
 .BI \--prodvd_cli_compatible
 Activates behavior modifications with some DVD situations which bring cdrskin

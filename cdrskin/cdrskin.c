@@ -1,6 +1,6 @@
 
 /*
- cdrskin.c , Copyright 2006-2025 Thomas Schmitt <scdbackup@gmx.net>
+ cdrskin.c , Copyright 2006-2026 Thomas Schmitt <scdbackup@gmx.net>
 Provided under GPL version 2 or later.
 
 A cdrecord compatible command line interface for libburn.
@@ -2969,6 +2969,13 @@ set_dev:;
     " --pacifier_with_newline  do not overwrite pacifier line by next one.\n");
      printf(" --prodvd_cli_compatible  react on some DVD types more like\n");
      printf("                    cdrecord-ProDVD with blank= and -multi\n");
+     printf(" --perform_opc      perform Optimum Power Calibration\n");
+     printf(
+         " --perform_opc_growisofs  perform Optimum Power Calibration only\n");
+     printf(
+        "                    with DVD-R and unformatted DVD-RW and only if\n");
+     printf(
+         "                    the drive offers no OPC table entries\n");
      printf(" sao_postgap=\"off\"|number\n");
      printf("                    defines whether the next track will get a\n");
      printf(
@@ -3223,7 +3230,7 @@ set_severities:;
      int major, minor, micro;
 
      printf(
-"Cdrecord 2.01a27 Emulation. Copyright (C) 2006-2025, see libburnia-project.org\n");
+"Cdrecord 2.01a27 Emulation. Copyright (C) 2006-2026, see libburnia-project.org\n");
      if(o->fallback_program[0]) {
        char *hargv[2];
 
@@ -3543,6 +3550,11 @@ struct CdrskiN {
  enum burn_write_types write_type;
  int block_type;
  int multi;
+ int perform_opc;     /* 0= off
+                         1= only for DVD-R[W] and only if no OPC table entries
+                            are offered by the drive
+                         2= on for all media types and states
+                      */
  int cdxa_conversion; /* bit0-30: for burn_track_set_cdxa_conv()
                          bit31  : ignore bits 0 to 30
                        */
@@ -3765,6 +3777,7 @@ int Cdrskin_new(struct CdrskiN **skin, struct CdrpreskiN *preskin, int flag)
  o->write_type= BURN_WRITE_SAO;
  o->block_type= BURN_BLOCK_SAO;
  o->multi= 0;
+ o->perform_opc= 0;
  o->cdxa_conversion= 0;
  o->modesty_on_drive= 0;
  o->buffer_timeout_sec= 120;
@@ -5003,7 +5016,6 @@ int Cdrskin_obtain_nwa(struct CdrskiN *skin, int *nwa, int flag)
  drive= skin->drives[skin->driveno].drive;
  o= burn_write_opts_new(drive);
  if(o!=NULL) {
-   burn_write_opts_set_perform_opc(o, 0);
    burn_write_opts_set_write_type(o,skin->write_type,skin->block_type);
    burn_write_opts_set_underrun_proof(o,skin->burnfree);
  }
@@ -7720,7 +7732,7 @@ burn_failed:;
  }
  
  o= burn_write_opts_new(drive);
- burn_write_opts_set_perform_opc(o, 0);
+ burn_write_opts_set_perform_opc_v2(o, skin->perform_opc);
 
 /* growisofs stunt: assessment of media and start for next session */
  if((skin->grow_overwriteable_iso==1 || skin->grow_overwriteable_iso==2) &&
@@ -9270,6 +9282,12 @@ set_padsize:;
      skin->set_by_padsize= 1;
      if(skin->verbosity>=Cdrskin_verbose_cmD)
        ClN(printf("cdrskin: padding : %.f\n",skin->padding));
+
+   } else if(strcmp(argv[i], "--perform_opc") == 0) {
+     skin->perform_opc= 2;
+
+   } else if(strcmp(argv[i], "--perform_opc_growisofs") == 0) {
+     skin->perform_opc= 1;
 
    } else if(strcmp(argpt,"-preemp")==0) {
      skin->track_modemods|= BURN_PREEMPHASIS;
