@@ -14406,12 +14406,77 @@ Clarified in man cdrskin the rules for automatic audio track recognition
 * New cdrskin option --audio_not_raw
 * Removed remaining 31/32-bit bottlenecks from stdio writing
 
-21 Dec 2025  []
+
+21 Dec 2025  [4c93cde]
 ChangeLog
 cdrskin/cdrskin_eng.html
 cdrskin/changelog.txt
 Updated change log
 
+
+2026.02.20.153208  [0a2a2dc]
+cdrskin/README
+libburn/libburn.h
+libburn/libdax_msgs.h
+libburn/sg-linux.c
+cdrskin/cdrskin.c
+cdrskin/cdrskin.1
+test/libburner.c
+test/telltoc.c
+Removed references to  libburn-hackers@pykix.org  (but not in most sg-*.c)
+
+2026.02.20.153352  [e3820e8]
+configure.ac
+libburn/sg-linux.c
+On Linux prefer poll.h over sys/poll.h to silence musl warning.
+Thanks Jaewan Kim <jaewan@google.com>.
+
+2026.03.22.082751  [7c26400]
+libburn/libburn.h
+libburn/libdax_msgs.h
+libburn/write.c
+libburn/mmc.c
+libburn/options.h
+libburn/options.c
+libburn/libburn.ver
+New API call burn_write_opts_set_perform_opc_v2
+
+2026.03.22.083139  [4b48f5a]
+cdrskin/cdrskin.c
+cdrskin/cdrskin.1
+New cdrskin options --perform_opc and --perform_opc_growisofs
+
+2026.03.22.100244  [da3c3ca]
+libburn/libdax_msgs.h
+Corrected comment text about error 0x000201ae
+
+22 Mar 2026  []
+ChangeLog
+cdrskin/cdrskin_eng.html
+cdrskin/changelog.txt
+Updated change log
+
+
+------------------------------------ cycle  - cdrskin-1.5.7 - 
+* New API call burn_write_opts_set_perform_opc_v2
+* New cdrskin options --perform_opc and --perform_opc_growisofs
+
+
+  []
+ChangeLog
+cdrskin/cdrskin_eng.html
+cdrskin/changelog.txt
+Updated change log
+
+------------------------------------ cycle  - cdrskin-1.5.7 - 
+
+  []
+ChangeLog
+cdrskin/cdrskin_eng.html
+cdrskin/changelog.txt
+Updated change log
+
+------------------------------------ cycle  - cdrskin-1.5.7 - 
 
   []
 >>> let libburner and telltoc use _v2
@@ -14421,9 +14486,6 @@ Updated change log
 libburn/cleanup.c
 >>> SIGCONT in non_signal_list : local but not in git
 
------------------------------------- cycle  - cdrskin-1.5.7 - 
-
------------------------------------- cycle  - cdrskin-1.5.7 - 
 
 (((
   []

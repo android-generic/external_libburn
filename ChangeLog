@@ -13,7 +13,9 @@ git clone git@dev.lovelyhq.com:libburnia/libburn.git
   burn_track_get_sectors_v2()
 * New API call burn_get_read_capacity_v2()
 * New API call burn_drive_release_v2()
+* New API call burn_write_opts_set_perform_opc_v2
 * New cdrskin option --audio_not_raw
+* New cdrskin options --perform_opc and --perform_opc_growisofs
 * Removed remaining 31/32-bit bottlenecks from stdio writing
 
 
