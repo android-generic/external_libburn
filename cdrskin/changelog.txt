@@ -14481,7 +14481,7 @@ Made number transition to 1.5.8
 + cdrskin/add_ts_changes_to_libburn_1_5_9
 Updated cdrskin tarball generator
 
-  []
+01 Apr 2026  [ede593b]
 ChangeLog
 cdrskin/changelog.txt
 Updated change log
@@ -14505,8 +14505,23 @@ Updated change log
 * New cdrskin options --perform_opc and --perform_opc_growisofs
 
 
+2026.04.01.170747  [74142a0]
+Makefile.am
+configure.ac
+libburn/libburn.h
+cdrskin/cdrskin.c
+cdrskin/cdrskin.1
+cdrskin/README
+cdrskin/cdrskin_timestamp.h
+Made number transition to 1.5.9
 
------------------------------------- cycle  - cdrskin-1.5.9 - 
+01 Apr 2026  []
+ChangeLog
+cdrskin/cdrskin_eng.html
+cdrskin/changelog.txt
+Updated change log
+
+------------------------------------ cycle  - cdrskin-1.5.9 - 2026.04.01.170747
 
   []
 ChangeLog

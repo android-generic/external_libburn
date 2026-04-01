@@ -1,3 +1,8 @@
+git clone git@dev.lovelyhq.com:libburnia/libburn.git
+(to become libburn-1.6.0 or higher)
+===============================================================================
+- no novelties yet -
+
 libburn-1.5.8.tar.gz Thu Apr 02 2026
 ===============================================================================
 * Bug fix: burn_offst_source_new() parameter "size" rolled over at 2 exp 31
