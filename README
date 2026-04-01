@@ -6,12 +6,12 @@ This all is under GPL.
 ------------------------------------------------------------------------------
 libburnia-project.org
 By Mario Danic <mario.danic@gmail.com> and Thomas Schmitt <scdbackup@gmx.net>
-Copyright (C) 2006-2023 Mario Danic, Thomas Schmitt
+Copyright (C) 2006-2026 Mario Danic, Thomas Schmitt
 Still containing parts of Libburn. By Derek Foreman <derek@signalmarketing.com>
 and Ben Jansens <xor@orodu.net>
 Copyright (C) 2002-2006  Derek Foreman and Ben Jansens
 
-     http://files.libburnia-project.org/releases/libburn-1.5.6.tar.gz
+     http://files.libburnia-project.org/releases/libburn-1.5.8.tar.gz
 
 ------------------------------------------------------------------------------
 
@@ -19,10 +19,10 @@ Copyright (C) 2002-2006  Derek Foreman and Ben Jansens
 
                                 From tarball
 
-Obtain libburn-1.5.6.tar.gz, take it to a directory of your choice and do:
+Obtain libburn-1.5.8.tar.gz, take it to a directory of your choice and do:
 
-   tar xzf libburn-1.5.6.tar.gz
-   cd libburn-1.5.6
+   tar xzf libburn-1.5.8.tar.gz
+   cd libburn-1.5.8
    ./configure --prefix=/usr
    make
 
@@ -820,6 +820,22 @@ Project history as far as known to me:
   bugs were fixed in libisofs.
   libisoburn and xorriso expose the new library features to the user and
   got some minor improvements. Many minor bugs were fixed.
+
+- Thu Apr 02 2026 release 1.5.8
+  New libburn API calls use and return off_t sizes instead of int or uint32_t.
+  This enables writing of ISO 9660 filesystes of up to 8 TiB instead of the
+  previous limit of 4 TiB.
+  libisofs can now append up to 8 GPT partitions instead of 4. Backup fidelity
+  on Linux was improved by recording and restoring file attibutes as of
+  chattr(1) and XFS-style project ids. 17-byte file timestamps get created
+  after year 2150 and before year 1900, expanding the range range from year 0
+  to year 9999. Volume Ids for ISO 9660, Joliet, ISO 9660:1999, and HFS+ can
+  now be set separately.
+  libisoburn offers new API calls which use and return off_t sizes instead of
+  int or uint32_t. The commands -mount, -load, and others can now select
+  sessions by their modification time.
+  Various bugs were fixed. Most of them were minor or rarely occuring.
+ 
 
 ------------------------------------------------------------------------------
 
